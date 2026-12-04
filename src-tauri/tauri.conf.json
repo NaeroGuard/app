@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.tauri.dev",
   "build": {
-    "frontendDist": "../public",
-    "devUrl": "http://localhost:5173",
-    "beforeDevCommand": "vp dev",
-    "beforeBuildCommand": "vp build"
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "vp run dev",
+    "beforeBuildCommand": "vp run build"
   },
   "app": {
     "windows": [
