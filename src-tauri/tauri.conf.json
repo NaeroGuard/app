@@ -26,7 +26,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/AppIcon.icns", "icons/icon.ico"],
+    "icon": ["icons/AppIcon.icns", "icons/icon.png", "icons/icon.ico"],
     "macOS": {
       "minimumSystemVersion": "27.0",
       "files": {
