@@ -23,13 +23,15 @@
     "@tauri-apps/plugin-opener": "~2.7.3",
     "@tauri-apps/plugin-os": "~2.4.0",
     "@tauri-apps/plugin-sql": "~2.7.0",
-    "@tauri-apps/plugin-store": "~2.5.1"
+    "@tauri-apps/plugin-store": "~2.5.1",
+    "mode-watcher": "^1.1.0"
   },
   "devDependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.1",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.87.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2",
     "@tsconfig/svelte": "^5.0.9",
