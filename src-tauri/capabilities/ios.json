@@ -1,0 +1,24 @@
+{
+  "identifier": "ios-capability",
+  "platforms": ["iOS"],
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "clipboard-manager:default",
+    "haptics:default",
+    "haptics:allow-impact-feedback",
+    "haptics:allow-notification-feedback",
+    "haptics:allow-selection-feedback",
+    "haptics:allow-vibrate",
+    "log:default",
+    "notification:default",
+    "opener:default",
+    "os:default",
+    "store:default",
+    "biometric:default",
+    "fs:default",
+    "http:default",
+    "sql:default",
+    "sql:allow-execute"
+  ]
+}

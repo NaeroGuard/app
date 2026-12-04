@@ -1,12 +1,14 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { fileURLToPath } from "node:url";
 
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig({
   clearScreen: false,
-  fmt: {},
+  fmt: { ignorePatterns: ["src-tauri/gen/**"] },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
@@ -16,8 +18,12 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
-  plugins: lazyPlugins(() => [svelte()]),
-  clearScreen: false,
+  plugins: lazyPlugins(() => [svelte(), tailwindcss()]),
+  resolve: {
+    alias: {
+      $lib: fileURLToPath(new URL("./src/lib", import.meta.url)),
+    },
+  },
   server: {
     // make sure this port matches the devUrl port in tauri.conf.json file
     port: 1420,

@@ -36,5 +36,10 @@
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }
+  },
+  "plugins": {
+    "sql": {
+      "preload": ["sqlite:naeroguard.db"]
+    }
   }
 }
