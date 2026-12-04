@@ -1,6 +1,6 @@
 name: naeroguard
 options:
-  bundleIdPrefix: app.comboompunktsucht.NaeroGuard
+  bundleIdPrefix: com.tauri.dev
   deploymentTarget:
     iOS: 15.0
 fileGroups: [../../src]
@@ -10,8 +10,8 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: naeroguard
-      PRODUCT_BUNDLE_IDENTIFIER: app.comboompunktsucht.NaeroGuard
+      PRODUCT_NAME: NaeroGuard
+      PRODUCT_BUNDLE_IDENTIFIER: com.tauri.dev
 targetTemplates:
   app:
     type: application
