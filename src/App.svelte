@@ -237,7 +237,7 @@
   <Sidebar.Root collapsible="icon">
     <Sidebar.Header>
       <div class="flex h-9 items-center gap-2 px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-[10px] font-bold text-primary-foreground">NG</span>
+        <img src="/brand.svg" alt="" width="32" height="32" class="size-8 shrink-0" />
         <span class="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">NaeroGuard</span>
       </div>
     </Sidebar.Header>

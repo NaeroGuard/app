@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="shield-left" x1="20%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#6BF4BE" />
+      <stop offset="45%" stop-color="#2AD198" />
+      <stop offset="100%" stop-color="#0A8267" />
+    </linearGradient>
+    <linearGradient id="shield-right" x1="80%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#48E5AC" />
+      <stop offset="45%" stop-color="#19B582" />
+      <stop offset="100%" stop-color="#056651" />
+    </linearGradient>
+    <linearGradient id="bevel-groove" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0A6B52" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#033D2E" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="bevel-highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="#A7F3D0" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.45" />
+    </linearGradient>
+    <filter id="ng-drop-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#02382B" flood-opacity="0.42" />
+    </filter>
+  </defs>
+
+  <g id="layer-shield-base">
+    <path d="M 512 52
+         C 502 52, 492 58, 482 66
+         C 375 138, 255 178, 114 192
+         L 114 355
+         C 114 630, 265 835, 496 966
+         C 502 970, 507 972, 512 972
+         Z" fill="url(#shield-left)" />
+    <path d="M 512 52
+         C 522 52, 532 58, 542 66
+         C 649 138, 769 178, 910 192
+         L 910 355
+         C 910 630, 759 835, 528 966
+         C 522 970, 517 972, 512 972
+         Z" fill="url(#shield-right)" />
+  </g>
+
+  <g id="layer-shield-bevel">
+    <path d="M 512 112
+         C 402 184, 288 224, 168 238
+         L 168 355
+         C 168 602, 302 786, 512 908
+         C 722 786, 856 602, 856 355
+         L 856 238
+         C 736 224, 622 184, 512 112
+         Z" fill="none" stroke="url(#bevel-groove)" stroke-width="18" stroke-linejoin="round" />
+    <path d="M 512 104
+         C 400 177, 284 218, 160 232
+         L 160 355
+         C 160 608, 297 794, 512 918
+         C 727 794, 864 608, 864 355
+         L 864 232
+         C 740 218, 624 177, 512 104
+         Z" fill="none" stroke="url(#bevel-highlight)" stroke-width="4" stroke-linejoin="round" />
+  </g>
+
+  <!--
+    SF Pro Display Bold N + G, FontForge SVG export.
+    Glyph space: em 2048, baseline y=1638 in export coords (y-down).
+    N ink: x 120..1343, y 195..1638 (w 1223, h 1443)
+    G ink: x 1625..2960 (with +1550), y 170..1663
+    Combined ink: x 120..2960, y 170..1663 → 2840 x 1493
+    Fit width 600 at scale 600/2840 ≈ 0.211268, centered on (512, 512).
+  -->
+  <g id="layer-monogram-ng" filter="url(#ng-drop-shadow)" fill="#FFFFFF"
+     transform="translate(211.64 354.47) scale(0.211268) translate(-120 -170)">
+    <path d="M120 1638v-1443h264l652 938h6v-938h301v1443h-262l-654 -945h-6v945h-301z" />
+    <path transform="translate(1550,0)" d="M770 1663c-431 0 -695 -281 -695 -751v-1c0 -462 265 -741 688 -741c347 0 583 202 631 473l3 14h-303l-4 -10c-48 -140 -163 -221 -326 -221c-238 0 -381 176 -381 482v1c0 313 152 498 392 498c197 0 332 -117 340 -295l1 -21h-330v-225h624v166c0 393 -238 631 -640 631z" />
+  </g>
+</svg>
