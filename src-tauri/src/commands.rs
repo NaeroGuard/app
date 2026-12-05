@@ -5,10 +5,12 @@ use naeroguard_core::{compile_all, CompileStats, Matcher};
 use tauri::{Manager, State};
 use tauri_plugin_http::reqwest;
 
-/// Shared app state: the compiled DNS matcher, reloaded after every compile.
+/// Shared app state: the compiled DNS matcher, reloaded after every compile,
+/// plus the extension-whitelist mirror kept in sync with `bridge_state.json`.
 #[derive(Default)]
 pub struct AppState {
     pub matcher: Mutex<Option<Matcher>>,
+    pub whitelist: Mutex<Vec<String>>,
 }
 
 /// Serializable mirror of [`CompileStats`] for the IPC boundary.
@@ -99,4 +101,68 @@ pub fn check_domain(
     let guard = state.matcher.lock().map_err(|e| e.to_string())?;
     let matcher = guard.as_ref().ok_or("no compiled rules yet — run update_filters first")?;
     Ok(matcher.check_domain(domain.trim()))
+}
+
+/// Current extension whitelist (normalized hostnames).
+#[tauri::command]
+pub fn get_whitelist(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    state
+        .whitelist
+        .lock()
+        .map(|g| g.clone())
+        .map_err(|e| e.to_string())
+}
+
+/// Persist the whitelist into the bridge state file (extension source of truth).
+#[tauri::command]
+pub fn set_whitelist(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    domains: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let app_data = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let store = crate::bridge::WhitelistStore::open(&app_data);
+    let saved = store.set(domains, "app");
+    *state.whitelist.lock().map_err(|e| e.to_string())? = saved.clone();
+    Ok(saved)
+}
+
+/// Detected browsers + pattern-scan suggestions for the UI.
+#[tauri::command]
+pub fn detect_browsers() -> Result<Vec<crate::bridge::BrowserCandidate>, String> {
+    Ok(crate::bridge::detect_browsers())
+}
+
+/// Detected well-known browser NativeMessagingHosts dirs (auto-covered on start).
+#[tauri::command]
+pub fn list_well_known_host_paths() -> Result<Vec<String>, String> {
+    Ok(crate::bridge::list_well_known_host_paths())
+}
+
+/// User-added native-messaging target dirs (beyond the well-known browsers).
+#[tauri::command]
+pub fn list_custom_host_paths() -> Result<Vec<String>, String> {
+    Ok(crate::bridge::list_custom_host_paths()
+        .into_iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect())
+}
+
+/// Install the bridge host into a user-chosen browser profile directory.
+#[tauri::command]
+pub fn add_custom_host_path(path: String) -> Result<String, String> {
+    let dir = std::path::PathBuf::from(path.trim());
+    if dir.as_os_str().is_empty() {
+        return Err("Pfad darf nicht leer sein".into());
+    }
+    crate::bridge::add_custom_host_path(&dir)
+        .map(|p| p.to_string_lossy().into_owned())
+        .map_err(|e| e.to_string())
+}
+
+/// Remove the bridge host from a user-chosen directory.
+#[tauri::command]
+pub fn remove_custom_host_path(path: String) -> Result<(), String> {
+    let dir = std::path::PathBuf::from(path.trim());
+    crate::bridge::remove_custom_host_path(&dir).map_err(|e| e.to_string())
 }

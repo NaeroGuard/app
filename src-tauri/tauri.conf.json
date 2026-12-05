@@ -1,13 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NaeroGuard",
+  "productName": "naeroguard",
   "version": "0.1.0",
-  "identifier": "app.comboompunktsucht.NaeroGuard",
+  "identifier": "app.comboompunktsucht.Naeroguard",
   "build": {
-    "frontendDist": "../dist",
-    "devUrl": "http://localhost:1420",
     "beforeDevCommand": "vp run dev",
-    "beforeBuildCommand": "vp run build"
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "vp run build",
+    "frontendDist": "../build"
   },
   "app": {
     "windows": [

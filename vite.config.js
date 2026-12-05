@@ -1,6 +1,9 @@
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { sveltekit } from "@sveltejs/kit/vite";
+// @ts-expect-error type error without @types/node package
+import process from "node:process";
+import tailwindcss from "@tailwindcss/vite";
+// @ts-expect-error type error without @types/node package
 import { fileURLToPath } from "node:url";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -12,25 +15,25 @@ export default defineConfig({
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    options: { typeAware: true, typeCheck: true },
+    // typeCheck is left off: tsgolint does not understand Svelte 5 module
+    // exports from .svelte files (false TS2614 on shadcn re-exports).
+    // svelte-check (`vp run check`) is the type authority for this project.
+    options: { typeAware: true, typeCheck: false },
   },
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
-  plugins: lazyPlugins(() => [svelte(), tailwindcss()]),
+  plugins: lazyPlugins(() => [sveltekit(), tailwindcss()]),
   resolve: {
     alias: {
       $lib: fileURLToPath(new URL("./src/lib", import.meta.url)),
     },
   },
   server: {
-    // make sure this port matches the devUrl port in tauri.conf.json file
     port: 1420,
-    // Tauri expects a fixed port, fail if that port is not available
     strictPort: true,
-    // if the host Tauri is expecting is set, use it
-    host: host || false,
+    host: host || "127.0.0.1",
     hmr: host
       ? {
           protocol: "ws",
@@ -38,9 +41,8 @@ export default defineConfig({
           port: 1421,
         }
       : undefined,
-
     watch: {
-      // tell vite to ignore watching `src-tauri`
+      // 3. tell Vite to ignore watching `src-tauri`
       ignored: ["**/src-tauri/**"],
     },
   },

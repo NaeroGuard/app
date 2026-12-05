@@ -1,4 +1,4 @@
-package com.tauri.dev
+package app.comboompunktsucht.Naeroguard
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
