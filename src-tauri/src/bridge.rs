@@ -31,22 +31,32 @@ pub struct BridgeState {
 }
 
 /// Request/response protocol over stdio and the unix socket.
+/// Tag names match the extensions (`whitelist.get`, not `whitelist_get`).
 #[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(tag = "type")]
 pub enum BridgeRequest {
+    #[serde(rename = "ping")]
     Ping,
+    #[serde(rename = "whitelist.get")]
     WhitelistGet,
+    #[serde(rename = "whitelist.set")]
     WhitelistSet { domains: Vec<String> },
+    #[serde(rename = "whitelist.add")]
     WhitelistAdd { domain: String },
+    #[serde(rename = "whitelist.remove")]
     WhitelistRemove { domain: String },
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(tag = "type")]
 pub enum BridgeResponse {
+    #[serde(rename = "pong")]
     Pong { version: String },
+    #[serde(rename = "whitelist")]
     Whitelist { domains: Vec<String> },
+    #[serde(rename = "ok")]
     Ok,
+    #[serde(rename = "error")]
     Error { message: String },
 }
 
@@ -980,5 +990,59 @@ mod browser_detect_tests {
                 t.display()
             );
         }
+    }
+
+    #[test]
+    fn extension_request_wire_names_roundtrip() {
+        // Wire format the Chromium/Firefox bridge.ts actually sends.
+        let cases = [
+            (r#"{"type":"ping"}"#, "ping"),
+            (r#"{"type":"whitelist.get"}"#, "whitelist.get"),
+            (r#"{"type":"whitelist.set","domains":["a.example"]}"#, "whitelist.set"),
+            (r#"{"type":"whitelist.add","domain":"b.example"}"#, "whitelist.add"),
+            (r#"{"type":"whitelist.remove","domain":"b.example"}"#, "whitelist.remove"),
+        ];
+        for (json, _) in cases {
+            let req: BridgeRequest = serde_json::from_str(json)
+                .unwrap_or_else(|e| panic!("failed to parse {json}: {e}"));
+            let back = serde_json::to_value(&req).expect("serialize");
+            assert_eq!(back["type"], serde_json::Value::String(json.parse::<serde_json::Value>().unwrap()["type"].as_str().unwrap().into()));
+        }
+
+        let ok = BridgeResponse::Ok;
+        assert_eq!(
+            serde_json::to_string(&ok).unwrap(),
+            r#"{"type":"ok"}"#
+        );
+        let pong = BridgeResponse::Pong { version: "0.1.0".into() };
+        assert_eq!(
+            serde_json::to_string(&pong).unwrap(),
+            r#"{"type":"pong","version":"0.1.0"}"#
+        );
+        let wl = BridgeResponse::Whitelist { domains: vec!["x.test".into()] };
+        assert_eq!(
+            serde_json::to_string(&wl).unwrap(),
+            r#"{"type":"whitelist","domains":["x.test"]}"#
+        );
+    }
+
+    #[test]
+    fn native_stdio_roundtrip_ping() {
+        use std::io::Cursor;
+        let mut out = Cursor::new(Vec::new());
+        let req = r#"{"type":"ping"}"#;
+        write_frame(&mut out, req).unwrap();
+        out.set_position(0);
+        let frame = read_frame(&mut out).unwrap().expect("frame");
+        assert_eq!(frame, req);
+        let parsed: BridgeRequest = serde_json::from_str(&frame).unwrap();
+        let store = WhitelistStore {
+            // not used for ping — construct via open on temp
+            state_path: std::env::temp_dir().join(format!("ng-bridge-test-{}.json", std::process::id())),
+            inner: std::sync::Arc::new(Mutex::new(BridgeState::default())),
+        };
+        let resp = store.handle(parsed);
+        let json = serde_json::to_string(&resp).unwrap();
+        assert!(json.contains(r#""type":"pong""#), "got {json}");
     }
 }
