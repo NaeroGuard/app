@@ -490,7 +490,7 @@ fn well_known_browsers() -> Vec<WellKnownBrowser> {
     #[cfg(target_os = "linux")]
     {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-        let base = PathBuf::from(home).join(".config");
+        let base = PathBuf::from(&home).join(".config");
         vec![
             WellKnownBrowser {
                 id: "chrome",
@@ -538,7 +538,7 @@ fn well_known_browsers() -> Vec<WellKnownBrowser> {
                 id: "firefox",
                 name: "Firefox",
                 engine: "gecko",
-                detect_root: PathBuf::from(home).join(".mozilla/firefox"),
+                detect_root: PathBuf::from(&home).join(".mozilla/firefox"),
                 host_dir: PathBuf::from(home).join(".mozilla/native-messaging-hosts"),
             },
         ]
@@ -660,7 +660,7 @@ fn scan_roots() -> Vec<PathBuf> {
     {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         vec![
-            PathBuf::from(home).join(".config"),
+            PathBuf::from(&home).join(".config"),
             PathBuf::from(home).join(".mozilla/firefox"),
         ]
     }
