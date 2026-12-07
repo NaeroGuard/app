@@ -8,6 +8,7 @@
 //!   protocol and forwards into the socket, falling back to the state file.
 
 use std::io::{BufReader, Read, Write};
+#[cfg(unix)]
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -243,25 +244,32 @@ pub fn run_native_host(sock: &Path) {
 }
 
 /// Prefer the running app over the socket; fall back to the state file.
+/// On non-Unix targets (Windows) there is no Unix socket — the durable
+/// state file is the channel, so the app and the host stay in sync
+/// through `bridge_state.json` alone.
 fn forward_or_local(sock: &Path, req: BridgeRequest) -> BridgeResponse {
-    if let Ok(mut stream) = UnixStream::connect(sock) {
-        let json = match serde_json::to_string(&req) {
-            Ok(j) => j,
-            Err(e) => {
-                return BridgeResponse::Error {
-                    message: e.to_string(),
+    #[cfg(unix)]
+    {
+        if let Ok(mut stream) = UnixStream::connect(sock) {
+            let json = match serde_json::to_string(&req) {
+                Ok(j) => j,
+                Err(e) => {
+                    return BridgeResponse::Error {
+                        message: e.to_string(),
+                    };
                 }
-            }
-        };
-        if write_frame(&mut stream, &json).is_ok() {
-            let mut reader = BufReader::new(stream);
-            if let Ok(Some(resp)) = read_frame(&mut reader)
-                && let Ok(parsed) = serde_json::from_str::<BridgeResponse>(&resp)
-            {
-                return parsed;
+            };
+            if write_frame(&mut stream, &json).is_ok() {
+                let mut reader = BufReader::new(stream);
+                if let Ok(Some(resp)) = read_frame(&mut reader)
+                    && let Ok(parsed) = serde_json::from_str::<BridgeResponse>(&resp)
+                {
+                    return parsed;
+                }
             }
         }
     }
+    let _ = sock;
 
     // App not running — operate on the durable state file directly.
     let app_data = default_app_data();
@@ -269,14 +277,39 @@ fn forward_or_local(sock: &Path, req: BridgeRequest) -> BridgeResponse {
     store.handle(req)
 }
 
-fn default_app_data() -> PathBuf {
-    // Mirrors Tauri's macOS layout for identifier app.comboompunktsucht.Naeroguard
-    let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    PathBuf::from(home)
-        .join("Library/Application Support/app.comboompunktsucht.Naeroguard")
+/// App-data directory for the desktop app, per OS (mirrors Tauri's
+/// `app_data_dir()`). Was previously hardcoded to the macOS layout on
+/// every platform, so the native host looked in the wrong place on
+/// Linux and Windows.
+pub(crate) fn default_app_data() -> PathBuf {
+    #[cfg(target_os = "macos")]
+    {
+        let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
+        PathBuf::from(home).join("Library/Application Support/app.comboompunktsucht.Naeroguard")
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let appdata = std::env::var("APPDATA").unwrap_or_else(|_| String::new());
+        PathBuf::from(appdata).join("app.comboompunktsucht.Naeroguard")
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let base = std::env::var("XDG_DATA_HOME").unwrap_or_else(|_| {
+            let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
+            format!("{home}/.local/share")
+        });
+        PathBuf::from(base).join("app.comboompunktsucht.Naeroguard")
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        PathBuf::from("/tmp/app.comboompunktsucht.Naeroguard")
+    }
 }
 
 /// Spawn the unix-socket server. Returns the socket path.
+/// Unix only — on Windows there is no socket; the state file is the
+/// channel (see [`forward_or_local`]), so this is a no-op there.
+#[cfg(unix)]
 pub fn start_socket_server(store: WhitelistStore, sock: &Path) -> std::io::Result<()> {
     let _ = std::fs::remove_file(sock);
     if let Some(parent) = sock.parent() {
@@ -296,6 +329,13 @@ pub fn start_socket_server(store: WhitelistStore, sock: &Path) -> std::io::Resul
     Ok(())
 }
 
+/// No-op on non-Unix targets (no Unix socket available).
+#[cfg(not(unix))]
+pub fn start_socket_server(_store: WhitelistStore, _sock: &Path) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[cfg(unix)]
 fn handle_socket_client(mut stream: UnixStream, store: WhitelistStore) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let Some(frame) = read_frame(&mut reader)? else {
@@ -912,6 +952,16 @@ pub fn list_well_known_host_paths() -> Vec<String> {
 
 /// Write one canonical host manifest into our folder and copy it into every
 /// **detected** well-known browser dir plus any user-configured custom paths.
+///
+/// Known limitation (Windows + Chrome): Chrome on Windows registers native
+/// hosts through the registry
+/// (`HKCU\Software\Google\Chrome\NativeMessagingHosts\<name>`), not through
+/// a file in `User Data/Default/NativeMessagingHosts` — copying the JSON
+/// there does not register the host. Firefox on Windows
+/// (`%APPDATA%\Mozilla\NativeMessagingHosts`) and Chrome/Firefox on
+/// macOS/Linux work with the file copy. A registry writer is out of scope
+/// for the Desktop MVP; until then, Windows Chrome users need the registry
+/// entry created once (e.g. by the installer).
 pub fn install_host_manifests() -> std::io::Result<Vec<PathBuf>> {
     let exe = std::env::current_exe()?;
     let exe_str = exe.to_string_lossy().to_string();

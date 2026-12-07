@@ -7,14 +7,11 @@ use tauri::{Emitter, Manager};
 pub use bridge::run_native_host;
 
 /// Unix socket path used by the native-messaging host to reach a running app.
+/// Unix only in practice — on Windows the host talks to the app through the
+/// durable state file instead (see `bridge::forward_or_local`); the path
+/// is still returned so `main.rs` keeps one call site.
 pub fn bridge_socket_path() -> PathBuf {
-    default_app_data().join("bridge.sock")
-}
-
-fn default_app_data() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    PathBuf::from(home)
-        .join("Library/Application Support/app.comboompunktsucht.Naeroguard")
+    bridge::default_app_data().join("bridge.sock")
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

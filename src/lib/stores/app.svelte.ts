@@ -9,9 +9,20 @@ export type Stats = {
   skipped: number;
   safariWritten: number;
   safariSkipped: number;
+  dnrWritten: number;
+  dnrSkipped: number;
+  dnrRulesets: number;
+  firefoxDomains: number;
+  firefoxUrlRules: number;
 };
 
 export type CompileOutcome = { stats: Stats; outputDir: string };
+
+/** Default filter lists, seeded on first launch (EasyList + EasyPrivacy). */
+export const DEFAULT_SUBSCRIPTIONS = [
+  "https://easylist.to/easylist/easylist.txt",
+  "https://easylist.to/easylist/easyprivacy.txt",
+];
 
 export type Sub = { url: string; enabled: boolean };
 
@@ -69,6 +80,7 @@ class AppStore {
     this.loaded = true;
     try {
       const conn = await Database.load(DB_PATH);
+      this.db = conn;
       const subRows = await conn.select<Array<{ url: string; enabled: number }>>(
         "SELECT url, enabled FROM subscriptions ORDER BY rowid",
       );
@@ -79,6 +91,11 @@ class AppStore {
         "SELECT rule FROM whitelist_rules ORDER BY rowid",
       );
       this.subs = subRows.map((r) => ({ url: r.url, enabled: r.enabled === 1 }));
+      // First launch: seed the default lists (EasyList + EasyPrivacy).
+      if (this.subs.length === 0) {
+        this.subs = DEFAULT_SUBSCRIPTIONS.map((url) => ({ url, enabled: true }));
+        await this.persistSubs().catch(() => {});
+      }
       this.blockRules = blockRows.map((r) => r.rule).join("\n");
       try {
         const bridged = await invoke<string[]>("get_whitelist");
@@ -87,7 +104,6 @@ class AppStore {
       } catch {
         this.whitelist = whiteRows.map((r) => r.rule).join("\n");
       }
-      this.db = conn;
     } catch (e) {
       this.storageError = String(e);
     }

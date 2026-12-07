@@ -51,6 +51,26 @@
         </div>
       </Card.Content>
     </Card.Root>
+    <Card.Root size="sm">
+      <Card.Header class="pb-0">
+        <Card.Title class="text-xs font-medium uppercase tracking-wide text-muted-foreground">DNR-Regeln</Card.Title>
+      </Card.Header>
+      <Card.Content>
+        <div class="text-2xl font-bold tabular-nums" class:text-muted-foreground={!appStore.outcome}>
+          {appStore.outcome?.stats.dnrWritten ?? "—"}
+        </div>
+      </Card.Content>
+    </Card.Root>
+    <Card.Root size="sm">
+      <Card.Header class="pb-0">
+        <Card.Title class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Firefox-Domains</Card.Title>
+      </Card.Header>
+      <Card.Content>
+        <div class="text-2xl font-bold tabular-nums" class:text-muted-foreground={!appStore.outcome}>
+          {appStore.outcome?.stats.firefoxDomains ?? "—"}
+        </div>
+      </Card.Content>
+    </Card.Root>
   </div>
 
   {#if appStore.storageError}

@@ -28,7 +28,7 @@
     "targets": "all",
     "icon": ["icons/AppIcon.icns", "icons/icon.png", "icons/icon.ico"],
     "macOS": {
-      "minimumSystemVersion": "27.0",
+      "minimumSystemVersion": "10.15",
       "files": {
         "Resources/Assets.car": "icons/Assets.car"
       },
