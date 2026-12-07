@@ -22,6 +22,11 @@ pub struct StatsDto {
     pub skipped: usize,
     pub safari_written: usize,
     pub safari_skipped: usize,
+    pub dnr_written: usize,
+    pub dnr_skipped: usize,
+    pub dnr_rulesets: usize,
+    pub firefox_domains: usize,
+    pub firefox_url_rules: usize,
 }
 
 impl From<CompileStats> for StatsDto {
@@ -32,6 +37,11 @@ impl From<CompileStats> for StatsDto {
             skipped: s.skipped,
             safari_written: s.safari_written,
             safari_skipped: s.safari_skipped,
+            dnr_written: s.dnr_written,
+            dnr_skipped: s.dnr_skipped,
+            dnr_rulesets: s.dnr_rulesets,
+            firefox_domains: s.firefox_domains,
+            firefox_url_rules: s.firefox_url_rules,
         }
     }
 }
